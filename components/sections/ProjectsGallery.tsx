@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import {
+  HOME_FEATURED_PROJECTS,
   PROJECTS,
   PROJECT_CATEGORIES,
   type ProjectCategory,
@@ -13,24 +14,26 @@ import {
 
 interface ProjectsGalleryProps {
   showAll?: boolean;
-  limit?: number;
 }
 
 export default function ProjectsGallery({
   showAll = false,
-  limit = 8,
 }: ProjectsGalleryProps) {
   const [activeCategory, setActiveCategory] = useState<
     ProjectCategory | "Tous"
   >("Tous");
 
   const filteredProjects = useMemo(() => {
+    if (!showAll) {
+      return HOME_FEATURED_PROJECTS;
+    }
+
     const base =
       activeCategory === "Tous"
         ? PROJECTS
         : PROJECTS.filter((project) => project.category === activeCategory);
-    return showAll ? base : base.slice(0, limit);
-  }, [activeCategory, showAll, limit]);
+    return base;
+  }, [activeCategory, showAll]);
 
   return (
     <section className="py-20 sm:py-28">

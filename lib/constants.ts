@@ -3,6 +3,7 @@ export const SITE = {
   legalName: "INOV-CONCEPT",
   tagline: "Déco & Ameublement",
   slogan: "L'exception, au cœur de votre intérieur.",
+  heroHeadline: "Des intérieurs d'exception, pensés pour vous.",
   description:
     "Inov Concept — conception, décoration et ameublement sur mesure à Douala. Cuisines, dressings, meubles TV, bureaux et réceptions haut de gamme.",
   url: "https://www.inovconcept.com",
@@ -39,21 +40,21 @@ export const SERVICES = [
     title: "Meubles TV",
     description:
       "Unités murales sur mesure avec éclairage LED intégré pour un salon élégant et fonctionnel.",
-    image: "IMG-20260622-WA0094.jpg",
+    image: "IMG-20260622-WA0115.jpg",
   },
   {
     id: "cuisines",
     title: "Cuisines Américaines",
     description:
       "Cuisines modernes aux finitions premium, optimisées pour le confort et la circulation.",
-    image: "IMG-20260622-WA0100.jpg",
+    image: "IMG-20260622-WA0084.jpg",
   },
   {
     id: "dressing",
     title: "Dressing",
     description:
       "Dressings sur mesure avec rangements intelligents pour maximiser chaque centimètre.",
-    image: "IMG-20260622-WA0091.jpg",
+    image: "IMG-20260622-WA0108.jpg",
   },
   {
     id: "bureaux",
@@ -67,20 +68,20 @@ export const SERVICES = [
     title: "Meubles Réceptions",
     description:
       "Comptoirs et espaces d'accueil conçus pour marquer les visiteurs dès l'entrée.",
-    image: "IMG-20260622-WA0110.jpg",
+    image: "IMG-20260622-WA0092.jpg",
   },
   {
     id: "portes",
     title: "Portes Isoplanes",
     description:
       "Portes intérieures épurées pour une continuité visuelle raffinée dans tout l'espace.",
-    image: "IMG-20260622-WA0115.jpg",
+    image: "IMG-20260622-WA0098.jpg",
   },
   {
     id: "plafonds",
     title: "Plafonds Lambrille PVC",
     description:
       "Plafonds design en lambris PVC pour un rendu moderne, durable et facile d'entretien.",
-    image: "37a489e7e7b442b4a274f350f4d89302.jpg",
+    image: "IMG-20260622-WA0100.jpg",
   },
 ] as const;

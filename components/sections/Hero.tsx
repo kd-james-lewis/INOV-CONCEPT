@@ -43,7 +43,7 @@ export default function Hero() {
           {SITE.tagline} · {SITE.location}
         </p>
         <h1 className="max-w-3xl font-serif text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">
-          {SITE.slogan}
+          {SITE.heroHeadline}
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-stone-200 sm:text-lg">
           Conception, décoration et ameublement sur mesure pour des intérieurs
