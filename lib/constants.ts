@@ -8,7 +8,7 @@ export const SITE = {
     "Inov Concept — conception, décoration et ameublement sur mesure à Douala. Cuisines, dressings, meubles TV, bureaux et réceptions haut de gamme.",
   url: "https://www.inovconcept.com",
   locale: "fr_CM",
-  location: "Douala, Cameroun",
+  location: "Douala/Yaounde, Cameroun",
 } as const;
 
 export const CONTACT = {
