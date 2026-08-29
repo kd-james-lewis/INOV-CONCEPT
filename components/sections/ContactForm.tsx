@@ -1,20 +1,36 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { trackContactFormSubmit } from "@/lib/analytics";
+import { trackContactFormSubmit, trackWhatsAppClick } from "@/lib/analytics";
 import { SERVICES } from "@/lib/constants";
-import { submitLead } from "@/lib/leads";
+import { getWhatsAppUrl } from "@/lib/utils";
 
-type FormStatus = "idle" | "loading" | "success" | "error";
+type FormStatus = "idle" | "success";
+
+function buildLeadMessage(payload: {
+  name: string;
+  email: string;
+  phone: string;
+  service: string;
+  message: string;
+}): string {
+  return [
+    "Bonjour Inov Concept, je souhaite un devis.",
+    "",
+    `Nom : ${payload.name}`,
+    `Téléphone : ${payload.phone}`,
+    `Email : ${payload.email}`,
+    `Service : ${payload.service}`,
+    "",
+    payload.message,
+  ].join("\n");
+}
 
 export default function ContactForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("loading");
-    setErrorMessage("");
 
     const formData = new FormData(event.currentTarget);
     const payload = {
@@ -25,20 +41,11 @@ export default function ContactForm() {
       message: String(formData.get("message") ?? "").trim(),
     };
 
-    try {
-      await submitLead(payload);
-      setStatus("success");
-      trackContactFormSubmit(true);
-      event.currentTarget.reset();
-    } catch (error) {
-      setStatus("error");
-      trackContactFormSubmit(false);
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Une erreur est survenue. Veuillez réessayer.",
-      );
-    }
+    trackContactFormSubmit(true);
+    trackWhatsAppClick("contact_form");
+    window.open(getWhatsAppUrl(buildLeadMessage(payload)), "_blank", "noopener,noreferrer");
+    setStatus("success");
+    event.currentTarget.reset();
   }
 
   return (
@@ -95,22 +102,15 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        disabled={status === "loading"}
-        className="w-full rounded-sm bg-brand px-6 py-4 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="w-full rounded-sm bg-brand px-6 py-4 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-brand-dark sm:w-auto"
       >
-        {status === "loading" ? "Envoi en cours..." : "Envoyer ma demande"}
+        Envoyer via WhatsApp
       </button>
 
       {status === "success" && (
         <p className="rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-          Merci ! Votre demande a été envoyée. Nous vous recontacterons très
-          prochainement.
-        </p>
-      )}
-
-      {status === "error" && (
-        <p className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          {errorMessage}
+          WhatsApp s&apos;ouvre avec votre message. Envoyez-le pour que nous
+          puissions vous répondre.
         </p>
       )}
     </form>

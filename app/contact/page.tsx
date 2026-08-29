@@ -27,8 +27,9 @@ export default function ContactPage() {
               Parlons de votre projet
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              Remplissez le formulaire ou contactez-nous directement via
-              WhatsApp pour un échange rapide avec notre équipe.
+              Remplissez le formulaire : WhatsApp s&apos;ouvre avec votre
+              demande, prête à envoyer. Vous pouvez aussi nous écrire
+              directement.
             </p>
 
             <div className="mt-10 space-y-6">

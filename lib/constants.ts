@@ -54,7 +54,7 @@ export const SERVICES = [
     title: "Dressing",
     description:
       "Dressings sur mesure avec rangements intelligents pour maximiser chaque centimètre.",
-    image: "IMG-20260622-WA0108.jpg",
+    image: "IMG-20260622-WA0116.jpg",
   },
   {
     id: "bureaux",

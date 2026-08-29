@@ -17,7 +17,7 @@ export default function HomePage() {
     <>
       <Hero />
       <AboutPreview />
-      <ServicesSection />
+      <ServicesSection showAll />
       <ProjectsGallery />
       <CTASection />
     </>

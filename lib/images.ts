@@ -375,7 +375,7 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = [
 /** Curated mix for the home page — one strong example per category */
 export const HOME_FEATURED_PROJECTS: Project[] = [
   PROJECTS.find((p) => p.image === "IMG-20260622-WA0084.jpg")!,
-  PROJECTS.find((p) => p.image === "IMG-20260622-WA0108.jpg")!,
+  PROJECTS.find((p) => p.image === "IMG-20260622-WA0116.jpg")!,
   PROJECTS.find((p) => p.image === "IMG-20260622-WA0115.jpg")!,
   PROJECTS.find((p) => p.image === "IMG-20260622-WA0087.jpg")!,
   PROJECTS.find((p) => p.image === "IMG-20260622-WA0092.jpg")!,
@@ -388,7 +388,7 @@ export const HOME_FEATURED_PROJECTS: Project[] = [
 export const SERVICE_IMAGES: Record<string, string> = {
   "meubles-tv": "IMG-20260622-WA0115.jpg",
   cuisines: "IMG-20260622-WA0084.jpg",
-  dressing: "IMG-20260622-WA0108.jpg",
+  dressing: "IMG-20260622-WA0116.jpg",
   bureaux: "IMG-20260622-WA0087.jpg",
   receptions: "IMG-20260622-WA0092.jpg",
   portes: "IMG-20260622-WA0098.jpg",
