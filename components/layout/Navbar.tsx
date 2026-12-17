@@ -1,166 +1,212 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV_LINKS, SITE } from "@/lib/constants";
-import { imageUrl } from "@/lib/images";
-import { cn, getWhatsAppUrl } from "@/lib/utils";
+import { ButtonArrow, buttonClass } from "@/components/ui/Button";
+import { Mail, Phone, WhatsApp } from "@/components/ui/Icons";
+import Logo from "@/components/ui/Logo";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { CONTACT, NAV_LINKS, SITE } from "@/lib/constants";
+import { cn, getWhatsAppUrl } from "@/lib/utils";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setHidden(y > 400 && y > last);
+      last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Close the menu on navigation
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  // Lock scroll and close with Escape while the menu is open
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-border/80 bg-background/95 shadow-sm backdrop-blur-md"
-          : "bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-3">
-          <Image
-            src={imageUrl("logo.jpg")}
-            alt={SITE.name}
-            width={48}
-            height={48}
-            className="h-10 w-10 rounded-full object-cover ring-1 ring-border"
-            priority
-          />
-          <div className="leading-tight">
-            <span className="font-serif text-lg tracking-wide text-foreground group-hover:text-brand">
-              {SITE.legalName}
-            </span>
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-muted">
-              {SITE.tagline}
-            </span>
-          </div>
-        </Link>
-
-        <nav className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "text-sm font-medium tracking-wide transition-colors",
-                pathname === link.href
-                  ? "text-brand"
-                  : "text-foreground/80 hover:text-brand",
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href={getWhatsAppUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackWhatsAppClick("navbar")}
-            className="inline-flex items-center gap-2 rounded-sm bg-[#25D366] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#1da851]"
-          >
-            <WhatsAppIcon className="h-4 w-4" />
-            WhatsApp
-          </a>
-          <Link
-            href="/contact"
-            className="rounded-sm border border-foreground bg-foreground px-4 py-2.5 text-sm font-medium text-background transition hover:bg-stone-800"
-          >
-            Devis gratuit
-          </Link>
-        </div>
-
-        <button
-          type="button"
-          aria-label="Menu"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border lg:hidden"
-          onClick={() => setOpen((value) => !value)}
+    <>
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out-expo",
+          hidden && !open ? "-translate-y-full" : "translate-y-0",
+        )}
+      >
+        <div
+          className={cn(
+            "mx-3 mt-3 flex max-w-7xl items-center justify-between rounded-full px-2 py-2 transition-all duration-500 ease-out-expo sm:mx-6 xl:mx-auto",
+            scrolled && !open
+              ? "border border-white/10 bg-ink/80 shadow-2xl shadow-black/30 backdrop-blur-xl"
+              : "border border-transparent",
+          )}
         >
-          <span className="sr-only">Menu</span>
-          <div className="flex flex-col gap-1.5">
-            <span
-              className={cn(
-                "block h-0.5 w-5 bg-foreground transition",
-                open && "translate-y-2 rotate-45",
-              )}
-            />
-            <span
-              className={cn(
-                "block h-0.5 w-5 bg-foreground transition",
-                open && "opacity-0",
-              )}
-            />
-            <span
-              className={cn(
-                "block h-0.5 w-5 bg-foreground transition",
-                open && "-translate-y-2 -rotate-45",
-              )}
-            />
-          </div>
-        </button>
-      </div>
+          <Link href="/" aria-label={`${SITE.name} — accueil`} className="pl-3">
+            <Logo />
+          </Link>
 
-      {open && (
-        <div className="border-t border-border bg-background px-4 py-6 lg:hidden">
-          <nav className="flex flex-col gap-4">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "text-base font-medium",
-                  pathname === link.href ? "text-brand" : "text-foreground",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav aria-label="Navigation principale" className="hidden lg:block">
+            <ul className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={isActive(link.href) ? "page" : undefined}
+                    className={cn(
+                      "block rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                      isActive(link.href)
+                        ? "bg-white text-ink"
+                        : "text-white/75 hover:text-white",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-2">
             <a
               href={getWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
-                setOpen(false);
-                trackWhatsAppClick("navbar_mobile");
-              }}
-              className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#25D366] px-4 py-3 text-sm font-medium text-white"
+              onClick={() => trackWhatsAppClick("navbar")}
+              aria-label="WhatsApp"
+              className="hidden h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#25D366] hover:bg-[#25D366] sm:inline-flex"
             >
-              <WhatsAppIcon className="h-4 w-4" />
-              WhatsApp
+              <WhatsApp className="h-5 w-5" />
             </a>
-          </nav>
+            <Link
+              href="/contact"
+              className={cn(buttonClass("primary"), "h-11 max-sm:hidden")}
+            >
+              <span>Devis gratuit</span>
+              <ButtonArrow />
+            </Link>
+            <button
+              type="button"
+              aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((v) => !v)}
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink lg:hidden"
+            >
+              <span
+                className={cn(
+                  "absolute h-[2px] w-5 bg-current transition-transform duration-300",
+                  open ? "rotate-45" : "-translate-y-[4px]",
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute h-[2px] w-5 bg-current transition-transform duration-300",
+                  open ? "-rotate-45" : "translate-y-[4px]",
+                )}
+              />
+            </button>
+          </div>
         </div>
-      )}
-    </header>
-  );
-}
+      </header>
 
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
+      {/* Mobile full-screen menu */}
+      <div
+        id="mobile-menu"
+        aria-hidden={!open}
+        inert={!open}
+        className={cn(
+          "grain fixed inset-0 z-[45] flex flex-col bg-ink px-6 pb-10 pt-28 transition-[clip-path] duration-700 ease-out-expo lg:hidden",
+          open
+            ? "[clip-path:circle(150%_at_calc(100%-2.5rem)_2.5rem)]"
+            : "[clip-path:circle(0%_at_calc(100%-2.5rem)_2.5rem)]",
+        )}
+      >
+        <nav aria-label="Menu mobile" className="flex-1">
+          <ul className="space-y-1">
+            {NAV_LINKS.map((link, i) => (
+              <li
+                key={link.href}
+                className={cn(
+                  "transition-all duration-700 ease-out-expo",
+                  open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+                )}
+                style={{ transitionDelay: open ? `${150 + i * 60}ms` : "0ms" }}
+              >
+                <Link
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "display flex items-baseline gap-4 py-2 text-5xl sm:text-6xl",
+                    isActive(link.href) ? "text-accent" : "text-white",
+                  )}
+                >
+                  <span className="font-sans text-xs font-semibold tracking-normal text-white/40">
+                    0{i + 1}
+                  </span>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div
+          className={cn(
+            "space-y-3 transition-all delay-300 duration-700",
+            open ? "opacity-100" : "opacity-0",
+          )}
+        >
+          <a
+            href={getWhatsAppUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick("navbar_mobile")}
+            className="flex h-14 items-center justify-center gap-3 rounded-full bg-[#25D366] font-semibold text-white"
+          >
+            <WhatsApp className="h-5 w-5" /> Discuter sur WhatsApp
+          </a>
+          <div className="grid grid-cols-2 gap-3">
+            <a
+              href={`tel:+${CONTACT.phoneRaw}`}
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 text-sm font-medium text-white"
+            >
+              <Phone className="h-4 w-4" /> Appeler
+            </a>
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 text-sm font-medium text-white"
+            >
+              <Mail className="h-4 w-4" /> Email
+            </a>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

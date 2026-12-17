@@ -15,7 +15,8 @@ export function createPageMetadata({
   const url = `${SITE.url}${path}`;
 
   return {
-    title: `${title} | ${SITE.name}`,
+    // The home page shares the root layout segment, so the title template does not apply there
+    title: path === "/" ? { absolute: `${SITE.name} — ${SITE.tagline}` } : title,
     description,
     metadataBase: new URL(SITE.url),
     alternates: { canonical: url },
