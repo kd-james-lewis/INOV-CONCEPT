@@ -394,3 +394,18 @@ export const SERVICE_IMAGES: Record<string, string> = {
   portes: "IMG-20260622-WA0098.jpg",
   plafonds: "IMG-20260622-WA0100.jpg",
 };
+
+/** Hero slideshow — strongest photos, with captions from the project list */
+export const HERO_SLIDES: Project[] = [
+  "IMG-20260622-WA0115.jpg",
+  "IMG-20260622-WA0110.jpg",
+  "IMG-20260622-WA0084.jpg",
+  "IMG-20260622-WA0092.jpg",
+  "IMG-20260622-WA0107.jpg",
+]
+  .map((image) => PROJECTS.find((p) => p.image === image))
+  .filter((p): p is Project => Boolean(p));
+
+export function projectCount(category: ProjectCategory): number {
+  return PROJECTS.filter((p) => p.category === category).length;
+}
